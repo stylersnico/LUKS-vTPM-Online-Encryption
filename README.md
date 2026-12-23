@@ -15,6 +15,12 @@ a minute to enable the vTPM, then two reboots of about a minute. The encryption 
 - Left in clear: the ESP (required by UEFI) and `/boot` (GRUB can't open LUKS2/argon2 through the TPM).
   The swap becomes a `/swapfile` inside the encrypted root.
 
+**Tested on Hyper-V only, but not tied to it.** The scripts that run inside the VM (`vm/`, `luks-vtpm-encrypt.sh`,
+`self-encrypt.sh`) only need UEFI, Secure Boot and a TPM 2.0 seen by Linux (`/dev/tpmrm0`). They should work the same
+with any virtual TPM (Proxmox/KVM with swtpm, VMware vTPM, …) or a physical one; the precheck already accepts virtio
+disks (`/dev/vdX`). Only the `hyperv/` PowerShell scripts are Hyper-V specific: on another platform, enable the vTPM,
+take your snapshot and protect the vTPM state with that platform's own tools. Feedback from other hypervisors welcome.
+
 What it protects against: a copied virtual disk, backup or VM export leaving the host. What it doesn't:
 someone who controls the hypervisor (the vTPM unlocks the VM for whoever runs it there).
 
@@ -140,7 +146,7 @@ real; the ESP path follows the orchestrator's logic but was not run on this scri
 
 ## Not covered
 
-LVM or btrfs roots, dracut-based distributions, Generation 1 VMs, very large disks you can't afford to rewrite,
+Not tested outside Hyper-V (see above). LVM or btrfs roots, dracut-based distributions, Generation 1 VMs, very large disks you can't afford to rewrite,
 appliances (e.g. Home Assistant OS) and non-Linux guests.
 
 ## License
