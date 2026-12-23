@@ -80,18 +80,6 @@ The admin host itself can't be driven by the orchestrator (it can't survive its 
 Safety net: any failure **before** the LUKS header is written leaves a plain, bootable ext4 root.
 It happened twice during testing, with no damage.
 
-## Real numbers
-
-About 120 MiB/s over the **whole partition** (not just the used space):
-
-| VM | Size | Whole run | Note |
-|---|---|---|---|
-| monitoring | 46 GiB | ~17 min | encryption itself: 6 min |
-| password manager | 28 GB | ~14 min | |
-| web host | 349 GB | ~59 min | encryption: ~46 min, online; Export-VM instead of a checkpoint |
-| SIEM (Ubuntu) | ~100 GB | ~30 min | `/boot` in the ESP, one extra reboot |
-| admin host | 39 GB | ~15 min | `self-encrypt.sh` |
-
 ## Rollback: checkpoint or export
 
 - The checkpoint grows by the **full size** of the partition (every block is rewritten) and contains the data
@@ -146,8 +134,7 @@ real; the ESP path follows the orchestrator's logic but was not run on this scri
 
 ## Not covered
 
-Not tested outside Hyper-V (see above). LVM or btrfs roots, dracut-based distributions, Generation 1 VMs, very large disks you can't afford to rewrite,
-appliances (e.g. Home Assistant OS) and non-Linux guests.
+Not tested outside Hyper-V (see above). LVM or btrfs roots, dracut-based distributions, Generation 1 VMs, very large disks you can't afford to rewrite.
 
 ## License
 
